@@ -1,29 +1,84 @@
-#include "file.hpp"
+#include "file_system.hpp"
+#include <ctime>
+#include <sstream>
 
-void create(string name)
+int main()
 {
-    File* f = new File("Initial_file");
+    File_system fs;
     
-}
+    string s, cmd, filename, content;  
 
-string read(File* file)
-{
-    TreeNode* version = file->active_version;
-    return version->content;
-}
+    while (getline(cin, s)) 
+    {   
+        // read full line
+        cmd = filename = content = ""; // reset
 
-void insert(File* file , string content)
-{
-    TreeNode* version = file->active_version;
-    if(version->snapshot_timestamp==0)
-    {
-        version->content = content;
+        // Use stringstream for easier parsing
+        stringstream ss(s);
+        ss >> cmd >> filename;
+        getline(ss, content); // get remaining part as content
+        if (!content.empty() && content[0] == ' ') content.erase(0, 1); // trim space
+
+        if(cmd == "EXIT") break;
+        
+        if(cmd=="CREATE")
+        {
+            fs.addfile(filename);
+        }
+
+        else if(cmd=="READ")
+        {
+            File* file = fs.files.get(filename);
+            cout<<file->active_version->content<<'\n';
+        }
+
+        else if(cmd == "UPDATE")
+        {
+            File* file = fs.files.get(filename);
+            file->update(content);
+            
+        }
+
+        else if(cmd == "INSERT")
+        {
+            File* file = fs.files.get(filename);
+            file->insert(content);
+        }
+
+        else if(cmd == "SNAPSHOT")
+        {
+            File* file = fs.files.get(filename);
+            file->snapshot(content);
+        }
+
+        else if(cmd == "ROLLBACK")
+        {
+            File* file = fs.files.get(filename);
+            if(content!="") file->rollback(stoi(content));
+            else file->rollback();
+        }
+        else if(cmd == "HISTORY")
+        {
+            File* file = fs.files.get(filename);
+            file->history();
+        }
+
+        else if(cmd == "RECENT_FILES")
+        {
+            fs.recent_files(stoi(filename));
+        }
+
+        else if (cmd== "BIGGEST_TREES")
+        {
+            fs.biggest_files(stoi(filename));
+        }
+        else 
+        {
+            cout<<"PLEASE ENTER A VALID COMMAND!";
+        }
     }
-    else
-    {
-        TreeNode* child = new TreeNode("snapshot_message");
-        child->parent = version;
-        version->children.push_back(child);
-        child->content = content;
-    }
+
+
+
+    return 0;
 }
